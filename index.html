@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proyecto Brix</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+body { margin: 0; }
+/* Layout: una sola columna tipo "pantalla de laboratorio" oscura, con los ojos lavanda de Brix como acento */
+:root {
+  --bg: #0a0b18;          /* fondo de la ventana de Brix */
+  --panel: #131427;
+  --line: #2a2b4a;
+  --fg: #eceaff;
+  --muted: #a3a2c7;
+  --lav: #ece8ff;         /* ojos de Brix */
+  --violeta: #9682f0;     /* rayitas, "?", zZ */
+  --naranja: #f7b250;     /* destellos y corazón */
+  --cyan: #6fe0ff;
+  --display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 1rem/1.65 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 880px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h2 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); font-weight: 700; }
+h3 { font-size: 1.08rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--cyan); }
+:focus-visible { outline: 2px solid var(--violeta); outline-offset: 3px; border-radius: 4px; }
+.label { font: 500 .74rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--violeta); }
+.muted { color: var(--muted); }
+
+/* ---------- portada ---------- */
+.hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); padding-bottom: 3rem; display: grid; gap: 1.6rem; justify-items: start; }
+.cara { display: grid; gap: .6rem; justify-items: center; padding: 18px 30px 14px; background: #08081a; border: 1px solid var(--line); border-radius: 22px; }
+.cara-titulo { display: flex; align-items: center; gap: .7rem; font: 700 .8rem var(--mono); letter-spacing: .2em; color: var(--lav); }
+.cara-titulo::before, .cara-titulo::after { content: ""; width: 42px; height: 2px; background: var(--violeta); }
+.eyes { display: flex; gap: 30px; }
+.eye { width: 64px; height: 92px; border-radius: 50%; background: var(--lav); position: relative; overflow: hidden; box-shadow: 0 0 26px rgba(200, 190, 255, .45); animation: parpadeo 5s infinite; transform-origin: center; }
+.pupil { position: absolute; width: 40px; height: 58px; border-radius: 50%; background: #120e22; left: 12px; top: 17px; transition: transform .12s ease-out; }
+.pupil::after { content: ""; position: absolute; width: 10px; height: 14px; border-radius: 50%; background: #fff; left: 9px; top: 8px; }
+@keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+.hero h1 { font-size: clamp(2.3rem, 8vw, 4.1rem); font-weight: 800; letter-spacing: -.02em; }
+.hero h1 span { color: var(--violeta); }
+.hero .lead { font-size: 1.15rem; color: var(--muted); }
+.try { display: flex; gap: .8rem; align-items: center; padding: .85rem 1.1rem; border: 1px solid var(--violeta); border-radius: 12px; font-weight: 600; }
+.try b { font: 500 .8rem var(--mono); color: var(--bg); background: var(--lav); padding: .25rem .5rem; border-radius: 6px; }
+
+nav { display: flex; flex-wrap: wrap; gap: .5rem; padding-block: 1rem 2.5rem; border-bottom: 1px solid var(--line); }
+nav a { font: 500 .82rem var(--mono); color: var(--muted); text-decoration: none; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 999px; }
+nav a:hover { color: var(--fg); border-color: var(--violeta); }
+
+section { padding-block: 3.2rem; border-bottom: 1px solid var(--line); display: grid; gap: 1.3rem; }
+section > header { display: grid; gap: .6rem; }
+
+/* ---------- cómo funciona: es un proceso real, por eso va numerado ---------- */
+.flujo { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; counter-reset: paso; }
+.flujo li { counter-increment: paso; display: grid; grid-template-columns: 2.6rem 1fr; gap: .9rem; align-items: start; }
+.flujo li::before { content: counter(paso); font: 700 1.05rem var(--display); color: var(--bg); background: var(--lav); width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; }
+.flujo li div { min-width: 0; display: grid; gap: .15rem; }
+
+/* ---------- mano ---------- */
+.mano { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 1.6rem; align-items: center; }
+.mano svg { width: 100%; height: auto; }
+@media (max-width: 620px) { .mano { grid-template-columns: 1fr; } .mano svg { max-width: 260px; } }
+
+/* ---------- tarjetas ---------- */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.celda { background: var(--panel); padding: 1.1rem 1.15rem; display: grid; gap: .35rem; align-content: start; }
+.celda .dedos { font: 500 .78rem var(--mono); color: var(--naranja); letter-spacing: .06em; }
+
+/* ---------- voz ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.chip { font: 500 .85rem var(--mono); padding: .35rem .7rem; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+.ejemplo { font: 500 1rem var(--mono); padding: 1rem 1.1rem; border-left: 3px solid var(--violeta); background: var(--panel); border-radius: 0 10px 10px 0; }
+.ejemplo span { color: var(--violeta); }
+
+/* ---------- tablas ---------- */
+.tabla { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 .74rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--panel); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+td.f { font-family: var(--mono); white-space: nowrap; color: var(--lav); }
+
+/* ---------- química ---------- */
+.repisa { display: flex; flex-wrap: wrap; gap: .9rem; align-items: center; padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.atomo { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 700 .9rem var(--mono); color: #111; box-shadow: inset -6px -8px 12px rgba(0,0,0,.28); }
+.atomo.sel { outline: 3px solid var(--naranja); outline-offset: 5px; }
+.nota { padding: 1rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+
+/* ---------- logos ---------- */
+.logos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.logos figure { margin: 0; display: grid; gap: .7rem; align-content: start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem; }
+.logos figcaption { color: var(--muted); font-size: .92rem; }
+.paloma { width: 100%; max-width: 220px; height: auto; justify-self: center; }
+.placa { justify-self: center; width: 100%; max-width: 260px; aspect-ratio: 2.2; border-radius: 8px; background: #f7f7ff; display: grid; place-items: center; color: #1b396a; font: 800 1.05rem/1.15 var(--display); text-align: center; letter-spacing: .02em; box-shadow: 6px 8px 0 #384f80; }
+@media (max-width: 640px) { .logos { grid-template-columns: 1fr; } }
+
+/* ---------- emociones ---------- */
+.emos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
+.emo { display: grid; gap: .45rem; justify-items: center; text-align: center; padding: 1rem .6rem; background: #08081a; border: 1px solid var(--line); border-radius: 12px; font-size: .9rem; }
+.emo svg { width: 92px; height: 50px; }
+.emo small { color: var(--muted); font-size: .78rem; }
+
+.tec { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
+.tec div { display: grid; gap: .2rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; }
+.tec b { font-family: var(--display); }
+
+footer { padding-block: 3rem 4rem; display: grid; gap: .5rem; }
+footer .autor { font: 700 1.3rem var(--display); }
+
+@media (prefers-reduced-motion: reduce) { .eye { animation: none; } .pupil { transition: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="cara" aria-hidden="true">
+    <div class="cara-titulo">BRIX</div>
+    <div class="eyes">
+      <div class="eye"><div class="pupil"></div></div>
+      <div class="eye"><div class="pupil"></div></div>
+    </div>
+  </div>
+  <span class="label">Proyecto de Leonardo · Sistemas · ITS de Champotón</span>
+  <h1>Brix: figuras 3D que obedecen a tus <span>manos</span> y a tu voz</h1>
+  <p class="lead">Un asistente con ojos que te mira. Dibujas en el aire y lo vuelve 3D, armas moléculas tocando átomos, viajas por el sistema solar y das órdenes con la voz, todo sin tocar la computadora.</p>
+  <div class="try"><b>PRUÉBALO</b> Párate frente a la cámara y levanta un dedo.</div>
+</header>
+
+<nav aria-label="Secciones">
+  <a href="#que-es">Qué es</a><a href="#funciona">Cómo funciona</a><a href="#gestos">Gestos</a><a href="#voz">Voz</a><a href="#dibujo">Dibujo 3D</a><a href="#quimica">Química</a><a href="#sistema">Sistema solar</a><a href="#logos">Logos</a><a href="#presentacion">Presentación</a><a href="#brix">La cara</a><a href="#tecnologia">Tecnología</a>
+</nav>
+
+<section id="que-es">
+  <header><span class="label">Qué es</span><h2>Una computadora que entiende gestos y voz</h2></header>
+  <p>Es un programa hecho en Python que muestra objetos en 3D y se controla con dos cosas que siempre llevas contigo: tus manos y tu voz. Tiene cinco mundos: figuras geométricas, dibujo inteligente, un laboratorio de química, el sistema solar y los logos del proyecto.</p>
+  <p>Brix, el asistente, tiene una cara con ojos que siguen tu mano y cambian de expresión según lo que pasa. En la presentación explica todo en voz alta con una voz natural.</p>
+  <p>Funciona sin internet: la detección de la mano y el reconocimiento de voz corren en la misma computadora.</p>
+</section>
+
+<section id="funciona">
+  <header><span class="label">Cómo funciona</span><h2>De tu mano a la figura en cinco pasos</h2><p class="muted">Todo esto pasa unas 30 veces por segundo.</p></header>
+  <ol class="flujo">
+    <li><div><h3>La cámara toma una foto</h3><p class="muted">OpenCV lee la imagen de la webcam en segundo plano, para que el programa nunca se detenga a esperarla. Funciona con la cámara de la laptop o con una webcam USB.</p></div></li>
+    <li><div><h3>MediaPipe encuentra 21 puntos</h3><p class="muted">Una red neuronal de Google ubica la muñeca, los nudillos y las puntas de los dedos. Si hay varias personas, Brix solo usa las 2 manos más cercanas y las demás se ven en gris.</p></div></li>
+    <li><div><h3>El programa reconoce el gesto</h3><p class="muted">Mide qué dedos están estirados comparando distancias entre los puntos. Para no equivocarse, vota entre los últimos 8 cuadros: un cuadro raro no cambia nada.</p></div></li>
+    <li><div><h3>El movimiento se suaviza</h3><p class="muted">Un filtro “One Euro” quita el temblor cuando la mano está quieta y responde rápido cuando la mueves.</p></div></li>
+    <li><div><h3>OpenGL dibuja la figura</h3><p class="muted">La figura se gira, se mueve o cambia de tamaño y se dibuja con luces y sombras, mientras la cara de Brix reacciona en su propia ventana.</p></div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="t-mano">
+  <header><span class="label">Los 21 puntos</span><h2 id="t-mano">Así ve tu mano la computadora</h2></header>
+  <div class="mano">
+    <svg viewBox="0 0 240 300" role="img" aria-label="Diagrama de una mano con sus 21 puntos numerados">
+      <g stroke="#3d3d6a" stroke-width="3" fill="none" stroke-linecap="round">
+        <polyline points="120,280 70,245 45,205 30,170 22,138"/>
+        <polyline points="120,280 88,170 84,118 82,86 80,58"/>
+        <polyline points="120,280 120,165 121,108 122,72 123,40"/>
+        <polyline points="120,280 150,170 156,118 160,86 163,60"/>
+        <polyline points="120,280 178,185 190,145 198,120 205,96"/>
+        <polyline points="88,170 120,165 150,170 178,185"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#eceaff" text-anchor="middle">
+        <g fill="#f7b250"><circle cx="120" cy="280" r="7"/></g>
+        <g fill="#9682f0">
+          <circle cx="70" cy="245" r="5"/><circle cx="45" cy="205" r="5"/><circle cx="30" cy="170" r="5"/><circle cx="22" cy="138" r="6"/>
+          <circle cx="88" cy="170" r="5"/><circle cx="84" cy="118" r="5"/><circle cx="82" cy="86" r="5"/><circle cx="80" cy="58" r="6"/>
+          <circle cx="120" cy="165" r="5"/><circle cx="121" cy="108" r="5"/><circle cx="122" cy="72" r="5"/><circle cx="123" cy="40" r="6"/>
+          <circle cx="150" cy="170" r="5"/><circle cx="156" cy="118" r="5"/><circle cx="160" cy="86" r="5"/><circle cx="163" cy="60" r="6"/>
+          <circle cx="178" cy="185" r="5"/><circle cx="190" cy="145" r="5"/><circle cx="198" cy="120" r="5"/><circle cx="205" cy="96" r="6"/>
+        </g>
+        <text x="120" y="298">0</text>
+        <text x="8" y="138">4</text><text x="80" y="44">8</text><text x="123" y="26">12</text><text x="166" y="46">16</text><text x="214" y="86">20</text>
+      </g>
+    </svg>
+    <div style="display:grid;gap:.8rem;min-width:0">
+      <p>El punto <b>0</b> es la muñeca. Cada dedo tiene cuatro puntos, de la base a la punta: el pulgar termina en el <b>4</b>, el índice en el <b>8</b>, el medio en el <b>12</b>, el anular en el <b>16</b> y el meñique en el <b>20</b>.</p>
+      <p class="muted">Un dedo cuenta como estirado cuando su punta está lejos de su base y más lejos de la muñeca que su nudillo. El pulgar se mide aparte, por qué tanto se separa de la palma.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gestos">
+  <header><span class="label">Gestos</span><h2>Lo que hace cada posición de la mano</h2></header>
+  <div class="rejilla">
+    <div class="celda"><span class="dedos">1 DEDO · índice</span><h3>Dibujar en el aire</h3><p class="muted">La punta del dedo es tu lápiz. En el sistema solar sirve para señalar un planeta.</p></div>
+    <div class="celda"><span class="dedos">ÍNDICE + PULGAR</span><h3>Agarrar</h3><p class="muted">Mueve la figura y cambia su tamaño abriendo o cerrando los dedos.</p></div>
+    <div class="celda"><span class="dedos">+ MEÑIQUE ARRIBA</span><h3>Bloquear el tamaño</h3><p class="muted">Mueves la figura sin que se haga chica por accidente.</p></div>
+    <div class="celda"><span class="dedos">PUÑO CERRADO</span><h3>Girar</h3><p class="muted">La figura rota siguiendo tu mano, como si la tuvieras agarrada.</p></div>
+    <div class="celda"><span class="dedos">DOS MANOS</span><h3>Girar con las dos</h3><p class="muted">Como girar un volante en el aire.</p></div>
+    <div class="celda"><span class="dedos">5 DEDOS · mano abierta</span><h3>Explotar</h3><p class="muted">La figura estalla en cientos de chispas. Cierra el puño y vuelven a su lugar.</p></div>
+    <div class="celda"><span class="dedos">4 DEDOS · pulgar pegado</span><h3>Menú</h3><p class="muted">Eliges con 1, 2 o 3 dedos: pirámide, cubo o esfera.</p></div>
+    <div class="celda"><span class="dedos">PULGAR ARRIBA</span><h3>Borrar</h3><p class="muted">Un “like” limpia el dibujo o vacía la mesa del laboratorio.</p></div>
+    <div class="celda"><span class="dedos">TOCAR CON EL DEDO</span><h3>Tomar un átomo</h3><p class="muted">En el laboratorio, toca un elemento de la repisa y llévalo a la mesa: se suelta solo.</p></div>
+    <div class="celda"><span class="dedos">✌ SÍMBOLO DE PAZ</span><h3>Terminar la presentación</h3><p class="muted">Sostenlo un segundo y Brix te devuelve el control para trabajar.</p></div>
+  </div>
+</section>
+
+<section id="voz">
+  <header><span class="label">Voz</span><h2>Háblale a Brix</h2></header>
+  <p>Primero di su nombre y después la orden. Durante 10 segundos Brix sigue atento y puedes darle más órdenes sin repetir su nombre. La voz se reconoce con Vosk, sin internet. Brix conoce las palabras de sus órdenes y también palabras comunes como “color”, “pon” o “por favor”, que ignora para no confundirlas con una orden.</p>
+  <div class="ejemplo"><span>“Brix,</span> química” … “oxígeno” … “hidrógeno” … “hidrógeno”</div>
+  <div class="chips" aria-label="Algunas órdenes">
+    <span class="chip">cubo</span><span class="chip">pirámide</span><span class="chip">esfera</span><span class="chip">cono</span><span class="chip">toroide</span><span class="chip">diamante</span><span class="chip">dibujar</span><span class="chip">borrar</span><span class="chip">girar</span><span class="chip">parar</span><span class="chip">explota</span><span class="chip">juntar</span><span class="chip">inflar</span><span class="chip">más grande</span><span class="chip">color blanco</span><span class="chip">de colores</span><span class="chip">química</span><span class="chip">oxígeno</span><span class="chip">reto</span><span class="chip">vaciar</span><span class="chip">sistema solar</span><span class="chip">Tierra</span><span class="chip">Saturno</span><span class="chip">más rápido</span><span class="chip">paloma</span><span class="chip">instituto tecnológico</span><span class="chip">presentación</span><span class="chip">cámara</span>
+  </div>
+</section>
+
+<section id="dibujo">
+  <header><span class="label">Dibujo inteligente</span><h2>Dibujas chueco, Brix lo hace perfecto y en 3D</h2></header>
+  <p>En cuanto cierras una figura en el aire, Brix la compara con las formas que conoce, sin que tengas que bajar el dedo. Si se parece lo suficiente, cambia tu trazo por la forma perfecta y la infla como un globo para volverla un objeto 3D. Si no reconoce nada, pone cara de confundido.</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th>Dibujas</th><th>Se convierte en</th><th>Brix pone</th></tr></thead>
+      <tbody>
+        <tr><td>Corazón</td><td>Corazón inflado</td><td>Ojos de pastilla y un corazón naranja</td></tr>
+        <tr><td>Círculo</td><td>Esfera</td><td>Ojos grandes de sorpresa</td></tr>
+        <tr><td>Cuadrado</td><td>Cubo</td><td>Ojos de pixel, modo robot</td></tr>
+        <tr><td>Triángulo</td><td>Pirámide</td><td>Ojos felices ^ ^</td></tr>
+        <tr><td>Estrella</td><td>Estrella con picos</td><td>Una estrella dentro de cada pupila</td></tr>
+        <tr><td>Garabato</td><td>Se queda como lo dibujaste</td><td>Pupilas cruzadas y un “?”</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Cómo lo logra: reparte tu trazo en 44 puntos, lo estira para que encaje con cada plantilla probando varios giros y mide la distancia promedio entre ambos. Gana la plantilla más cercana, siempre que esté por debajo de un límite. En pruebas acertó 149 de 150 dibujos temblorosos.</p>
+</section>
+
+<section id="quimica">
+  <header><span class="label">Laboratorio de química</span><h2>Toca átomos, júntalos y descubre qué creaste</h2></header>
+  <p>Arriba hay una repisa con siete elementos y abajo una mesa circular. Un círculo amarillo sigue tu dedo y marca el átomo que vas a tomar: tócalo un instante, llévalo a la mesa y se suelta solo. Lo que pones en la mesa se queda ahí; para empezar de nuevo, haz un “like” o di “Brix, vaciar”.</p>
+  <div class="repisa" aria-label="Los siete elementos de la repisa">
+    <span class="atomo" style="background:#f2f2f2">H</span>
+    <span class="atomo" style="background:#f23838">O</span>
+    <span class="atomo" style="background:#61616b;color:#fff">C</span>
+    <span class="atomo" style="background:#4073ff;color:#fff">N</span>
+    <span class="atomo sel" style="background:#ab5cf2">Na</span>
+    <span class="atomo" style="background:#59e659">Cl</span>
+    <span class="atomo" style="background:#66f2ff">He</span>
+  </div>
+  <p>Cuando los átomos forman una molécula real, se acomodan solos en su forma verdadera (el agua en V a 104.5°, el metano como un tetraedro) y Brix dice su nombre y un dato. Si vas por buen camino te da una pista; si un átomo no se combina, rebota fuera.</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th>Juntas</th><th>Formas</th><th>Dato</th></tr></thead>
+      <tbody>
+        <tr><td class="f">H + H</td><td>Hidrógeno (H₂)</td><td>Combustible de algunos cohetes.</td></tr>
+        <tr><td class="f">O + O</td><td>Oxígeno (O₂)</td><td>El que respiras viaja en parejas.</td></tr>
+        <tr><td class="f">O + O + O</td><td>Ozono (O₃)</td><td>Nos protege de los rayos ultravioleta.</td></tr>
+        <tr><td class="f">H + H + O</td><td>Agua (H₂O)</td><td>Cubre cerca del 71% de la Tierra.</td></tr>
+        <tr><td class="f">C + O + O</td><td>Dióxido de carbono (CO₂)</td><td>Lo exhalas; las plantas lo usan.</td></tr>
+        <tr><td class="f">C + 4 H</td><td>Metano (CH₄)</td><td>Principal componente del gas natural.</td></tr>
+        <tr><td class="f">N + 3 H</td><td>Amoníaco (NH₃)</td><td>Se usa para hacer fertilizantes.</td></tr>
+        <tr><td class="f">H + Cl</td><td>Ácido clorhídrico (HCl)</td><td>Tu estómago lo usa para digerir.</td></tr>
+        <tr><td class="f">Na + Cl</td><td>Sal de mesa (NaCl)</td><td>Un metal y un gas tóxico forman la sal que comes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="nota"><b>Dos sorpresas:</b> el helio es un gas noble y sale de la mesa porque no se combina con nadie. Y si juntas sodio con agua, todo explota en chispas mientras Brix explica por qué el sodio nunca se toca con las manos. Con “Brix, reto” te pide crear una molécula al azar y mide tu tiempo.</p>
+</section>
+
+<section id="sistema">
+  <header><span class="label">Sistema solar</span><h2>Los ocho planetas, en tu mano</h2></header>
+  <p>El Sol está en el centro y es la luz que ilumina a los planetas: cada uno tiene su lado de día y su lado de noche. Las vueltas duran lo mismo que en la realidad, comparadas con la Tierra. Por eso Mercurio corre, y Neptuno, que tarda casi 165 años en dar una vuelta, casi no se mueve.</p>
+  <p>Señala un planeta con un dedo durante un segundo, o pídeselo a Brix, y la cámara viaja hacia él. Brix cuenta un dato curioso y en sus ojos aparecen destellos del color del planeta.</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th>Planeta</th><th>Una vuelta al Sol</th><th>Dato curioso</th></tr></thead>
+      <tbody>
+        <tr><td>Mercurio</td><td class="num">88 días</td><td>El más cercano al Sol.</td></tr>
+        <tr><td>Venus</td><td class="num">225 días</td><td>El más caliente: más de 460 °C.</td></tr>
+        <tr><td>Tierra</td><td class="num">1 año</td><td>El único con vida conocida.</td></tr>
+        <tr><td>Marte</td><td class="num">1.9 años</td><td>Tiene el volcán más alto: el Monte Olimpo.</td></tr>
+        <tr><td>Júpiter</td><td class="num">11.9 años</td><td>Caben más de 1,300 Tierras dentro.</td></tr>
+        <tr><td>Saturno</td><td class="num">29.5 años</td><td>Flotaría en el agua.</td></tr>
+        <tr><td>Urano</td><td class="num">84 años</td><td>Gira acostado, inclinado casi 98°.</td></tr>
+        <tr><td>Neptuno</td><td class="num">165 años</td><td>Vientos de más de 2,000 km/h.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Los tamaños y las distancias no están a escala: a escala real los planetas serían puntitos imposibles de ver.</p>
+</section>
+
+<section id="logos">
+  <header><span class="label">Logos</span><h2>La paloma de Brix y el Tecnológico, en 3D</h2></header>
+  <div class="logos">
+    <figure>
+      <svg class="paloma" viewBox="0 0 20 18" role="img" aria-label="Paloma en pixel art, el logo de Brix" shape-rendering="crispEdges"><rect x="13" y="0" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="0" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="0" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="0" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="1" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="1" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="1" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="1" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="1" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="1" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="2" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="2" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="2" width="1.02" height="1.02" fill="#14141c"/><rect x="15" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="16" y="2" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="2" width="1.02" height="1.02" fill="#96a0b2"/><rect x="18" y="2" width="1.02" height="1.02" fill="#e1785a"/><rect x="19" y="2" width="1.02" height="1.02" fill="#e1785a"/><rect x="12" y="3" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="3" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="3" width="1.02" height="1.02" fill="#14141c"/><rect x="15" y="3" width="1.02" height="1.02" fill="#14141c"/><rect x="16" y="3" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="3" width="1.02" height="1.02" fill="#96a0b2"/><rect x="18" y="3" width="1.02" height="1.02" fill="#e1785a"/><rect x="13" y="4" width="1.02" height="1.02" fill="#3eaa82"/><rect x="14" y="4" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="15" y="4" width="1.02" height="1.02" fill="#3eaa82"/><rect x="16" y="4" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="4" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="5" width="1.02" height="1.02" fill="#3eaa82"/><rect x="13" y="5" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="14" y="5" width="1.02" height="1.02" fill="#3eaa82"/><rect x="15" y="5" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="16" y="5" width="1.02" height="1.02" fill="#3eaa82"/><rect x="17" y="5" width="1.02" height="1.02" fill="#96a0b2"/><rect x="3" y="6" width="1.02" height="1.02" fill="#545c6e"/><rect x="4" y="6" width="1.02" height="1.02" fill="#545c6e"/><rect x="11" y="6" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="6" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="13" y="6" width="1.02" height="1.02" fill="#3eaa82"/><rect x="14" y="6" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="15" y="6" width="1.02" height="1.02" fill="#3eaa82"/><rect x="16" y="6" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="17" y="6" width="1.02" height="1.02" fill="#96a0b2"/><rect x="1" y="7" width="1.02" height="1.02" fill="#545c6e"/><rect x="2" y="7" width="1.02" height="1.02" fill="#545c6e"/><rect x="3" y="7" width="1.02" height="1.02" fill="#545c6e"/><rect x="4" y="7" width="1.02" height="1.02" fill="#545c6e"/><rect x="5" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="6" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="7" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="8" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="9" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="10" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="11" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="7" width="1.02" height="1.02" fill="#3eaa82"/><rect x="14" y="7" width="1.02" height="1.02" fill="#8c5ab4"/><rect x="15" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="7" width="1.02" height="1.02" fill="#96a0b2"/><rect x="0" y="8" width="1.02" height="1.02" fill="#545c6e"/><rect x="1" y="8" width="1.02" height="1.02" fill="#545c6e"/><rect x="2" y="8" width="1.02" height="1.02" fill="#545c6e"/><rect x="3" y="8" width="1.02" height="1.02" fill="#545c6e"/><rect x="4" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="5" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="6" y="8" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="7" y="8" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="8" y="8" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="9" y="8" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="10" y="8" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="11" y="8" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="12" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="18" y="8" width="1.02" height="1.02" fill="#96a0b2"/><rect x="1" y="9" width="1.02" height="1.02" fill="#545c6e"/><rect x="2" y="9" width="1.02" height="1.02" fill="#545c6e"/><rect x="3" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="4" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="5" y="9" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="6" y="9" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="7" y="9" width="1.02" height="1.02" fill="#545c6e"/><rect x="8" y="9" width="1.02" height="1.02" fill="#545c6e"/><rect x="9" y="9" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="10" y="9" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="11" y="9" width="1.02" height="1.02" fill="#545c6e"/><rect x="12" y="9" width="1.02" height="1.02" fill="#545c6e"/><rect x="13" y="9" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="14" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="18" y="9" width="1.02" height="1.02" fill="#96a0b2"/><rect x="2" y="10" width="1.02" height="1.02" fill="#545c6e"/><rect x="3" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="4" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="5" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="6" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="7" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="8" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="9" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="10" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="11" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="12" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="13" y="10" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="14" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="18" y="10" width="1.02" height="1.02" fill="#96a0b2"/><rect x="3" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="4" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="5" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="6" y="11" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="7" y="11" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="8" y="11" width="1.02" height="1.02" fill="#545c6e"/><rect x="9" y="11" width="1.02" height="1.02" fill="#545c6e"/><rect x="10" y="11" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="11" y="11" width="1.02" height="1.02" fill="#c4cbd6"/><rect x="12" y="11" width="1.02" height="1.02" fill="#545c6e"/><rect x="13" y="11" width="1.02" height="1.02" fill="#545c6e"/><rect x="14" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="18" y="11" width="1.02" height="1.02" fill="#96a0b2"/><rect x="4" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="5" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="6" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="7" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="8" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="9" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="10" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="11" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="17" y="12" width="1.02" height="1.02" fill="#96a0b2"/><rect x="6" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="7" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="8" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="9" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="10" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="11" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="15" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="16" y="13" width="1.02" height="1.02" fill="#96a0b2"/><rect x="8" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="9" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="10" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="11" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="12" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="13" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="14" y="14" width="1.02" height="1.02" fill="#96a0b2"/><rect x="9" y="15" width="1.02" height="1.02" fill="#f06e46"/><rect x="13" y="15" width="1.02" height="1.02" fill="#f06e46"/><rect x="9" y="16" width="1.02" height="1.02" fill="#f06e46"/><rect x="13" y="16" width="1.02" height="1.02" fill="#f06e46"/><rect x="8" y="17" width="1.02" height="1.02" fill="#f06e46"/><rect x="9" y="17" width="1.02" height="1.02" fill="#f06e46"/><rect x="10" y="17" width="1.02" height="1.02" fill="#f06e46"/><rect x="12" y="17" width="1.02" height="1.02" fill="#f06e46"/><rect x="13" y="17" width="1.02" height="1.02" fill="#f06e46"/><rect x="14" y="17" width="1.02" height="1.02" fill="#f06e46"/></svg>
+      <figcaption><b>“Brix, paloma”</b>. El logo de Brix es una paloma en pixel art. En el programa, cada pixel se vuelve un cubito 3D y la paloma gira para verla desde cualquier lado.</figcaption>
+    </figure>
+    <figure>
+      <div class="placa" aria-hidden="true">TECNOLÓGICO<br>NACIONAL DE MÉXICO</div>
+      <figcaption><b>“Brix, instituto tecnológico”</b>. Muestra el logo del Tecnológico Nacional de México en relieve azul sobre una placa blanca, que gira y se lee bien por los dos lados.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="presentacion">
+  <header><span class="label">Modo presentación</span><h2>Brix se presenta solo, en voz alta</h2></header>
+  <p>Con “Brix, presentación”, Brix recorre todo lo que sabe hacer y lo explica con una voz neuronal que suena natural. Cada escena espera a que termine de hablar.</p>
+  <ol class="flujo">
+    <li><div><h3>Se presenta</h3><p class="muted">Con su paloma girando, explica que controla figuras 3D con las manos y la voz, y muestra un cubo, una pirámide, una esfera, un toroide y un diamante.</p></div></li>
+    <li><div><h3>Dibuja solo</h3><p class="muted">Traza un corazón, una estrella y un círculo, los reconoce y los vuelve 3D.</p></div></li>
+    <li><div><h3>Explota y junta</h3><p class="muted">La figura estalla en chispas y se vuelve a armar.</p></div></li>
+    <li><div><h3>Viaja por el sistema solar</h3><p class="muted">Visita la Tierra y Saturno y cuenta un dato de cada uno.</p></div></li>
+    <li><div><h3>Arma una molécula de agua</h3><p class="muted">Pone un oxígeno y dos hidrógenos en la mesa del laboratorio.</p></div></li>
+    <li><div><h3>Se despide</h3><p class="muted">Con el logo del Tecnológico, cuenta que es un proyecto del grupo de Sistemas del Instituto Tecnológico Superior de Champotón.</p></div></li>
+  </ol>
+  <p class="nota">Mientras corre, los gestos del público no la interrumpen. Para terminarla y volver a trabajar, sostén el <b>símbolo de paz</b> un segundo.</p>
+</section>
+
+<section id="brix">
+  <header><span class="label">El asistente</span><h2>La cara de Brix tiene 16 expresiones</h2></header>
+  <p>Una ventana muestra los ojos de Brix. Siguen tu mano, parpadean, escuchan con una barra de volumen y, si nadie les habla en 45 segundos, se quedan dormidos. Despiertan cuando dices “Brix”. Estas son algunas de sus caras:</p>
+  <div class="emos">
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><ellipse cx="26" cy="25" rx="13" ry="19" fill="#ece8ff"/><ellipse cx="29" cy="25" rx="8" ry="13" fill="#120e22"/><ellipse cx="66" cy="25" rx="13" ry="19" fill="#ece8ff"/><ellipse cx="69" cy="25" rx="8" ry="13" fill="#120e22"/></svg>Normal<small>te sigue con la mirada</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><path d="M14 34 Q26 10 38 34" stroke="#ece8ff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M54 34 Q66 10 78 34" stroke="#ece8ff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M82 8 l4 -6 M86 14 l6 -3" stroke="#9682f0" stroke-width="3" stroke-linecap="round"/></svg>Feliz<small>cumplió una orden</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><path d="M14 34 Q26 10 38 34" stroke="#ece8ff" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="25" rx="12" ry="18" fill="#ece8ff"/><ellipse cx="68" cy="25" rx="7" ry="12" fill="#120e22"/></svg>Guiño<small>al saludar</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><ellipse cx="26" cy="27" rx="13" ry="19" fill="#ece8ff"/><ellipse cx="31" cy="25" rx="7" ry="11" fill="#120e22"/><ellipse cx="64" cy="28" rx="11" ry="16" fill="#ece8ff"/><ellipse cx="59" cy="28" rx="6" ry="9" fill="#120e22"/><text x="82" y="16" fill="#9682f0" font-family="Sora, sans-serif" font-weight="800" font-size="16">?</text></svg>Confundido<small>no reconoce el dibujo</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><line x1="14" y1="30" x2="38" y2="30" stroke="#ece8ff" stroke-width="7" stroke-linecap="round"/><line x1="54" y1="30" x2="78" y2="30" stroke="#ece8ff" stroke-width="7" stroke-linecap="round"/><text x="80" y="18" fill="#9682f0" font-family="Sora, sans-serif" font-weight="700" font-size="12">zZ</text></svg>Dormido<small>tras 45 s sin actividad</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><ellipse cx="26" cy="29" rx="13" ry="17" fill="#ece8ff"/><ellipse cx="29" cy="32" rx="8" ry="11" fill="#120e22"/><ellipse cx="66" cy="29" rx="13" ry="17" fill="#ece8ff"/><ellipse cx="63" cy="32" rx="8" ry="11" fill="#120e22"/><polygon points="8,6 44,20 44,10 8,0" fill="#0a0b18"/><polygon points="84,6 48,20 48,10 84,0" fill="#0a0b18"/><line x1="10" y1="8" x2="42" y2="20" stroke="#4e4a78" stroke-width="5" stroke-linecap="round"/><line x1="82" y1="8" x2="50" y2="20" stroke="#4e4a78" stroke-width="5" stroke-linecap="round"/></svg>Enojado<small>algo salió mal</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><ellipse cx="26" cy="25" rx="15" ry="20" fill="#ece8ff"/><ellipse cx="26" cy="25" rx="5" ry="7" fill="#120e22"/><ellipse cx="66" cy="25" rx="15" ry="20" fill="#ece8ff"/><ellipse cx="66" cy="25" rx="5" ry="7" fill="#120e22"/></svg>Sorpresa<small>al explotar</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><ellipse cx="26" cy="25" rx="13" ry="19" fill="#ece8ff"/><ellipse cx="28" cy="25" rx="10" ry="15" fill="#120e22"/><ellipse cx="24" cy="18" rx="3" ry="4" fill="#fff"/><ellipse cx="62" cy="25" rx="13" ry="19" fill="#ece8ff"/><ellipse cx="64" cy="25" rx="10" ry="15" fill="#120e22"/><ellipse cx="60" cy="18" rx="3" ry="4" fill="#fff"/><path d="M84 4 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#f7b250"/></svg>Destellos<small>en el sistema solar</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true" shape-rendering="crispEdges"><path d="M18 8h16v4h4v26h-4v4h-16v-4h-4v-26h4z" fill="#b9aaf8"/><rect x="22" y="18" width="8" height="14" fill="#120e22"/><path d="M58 8h16v4h4v26h-4v4h-16v-4h-4v-26h4z" fill="#b9aaf8"/><rect x="62" y="18" width="8" height="14" fill="#120e22"/></svg>Pixel<small>con un cuadrado</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><ellipse cx="26" cy="25" rx="13" ry="19" fill="#ece8ff"/><circle cx="26" cy="25" r="11" fill="#120e22"/><path d="M26 17 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#fff"/><ellipse cx="66" cy="25" rx="13" ry="19" fill="#ece8ff"/><circle cx="66" cy="25" r="11" fill="#120e22"/><path d="M66 17 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#fff"/></svg>Estrella<small>con una estrella</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><polyline points="16,12 34,25 16,38" stroke="#ece8ff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><polyline points="76,12 58,25 76,38" stroke="#ece8ff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 47 l4 -6 M16 47 l4 -6 M72 47 l4 -6 M78 47 l4 -6" stroke="#9682f0" stroke-width="3" stroke-linecap="round"/></svg>Mareado<small>girando con el puño</small></div>
+    <div class="emo"><svg viewBox="0 0 92 50" aria-hidden="true"><rect x="20" y="10" width="12" height="32" rx="6" fill="#ece8ff"/><rect x="60" y="10" width="12" height="32" rx="6" fill="#ece8ff"/><path d="M84 18 L78 12 A3.5 3.5 0 0 1 84 8 A3.5 3.5 0 0 1 90 12 Z" fill="#f7b250"/></svg>Enamorado<small>con un corazón</small></div>
+  </div>
+</section>
+
+<section id="tecnologia">
+  <header><span class="label">Tecnología</span><h2>Con qué está hecho</h2></header>
+  <div class="tec">
+    <div><b>Python 3.12</b><span class="muted">El lenguaje de todo el programa.</span></div>
+    <div><b>OpenCV</b><span class="muted">Lee la cámara y dibuja la cara de Brix.</span></div>
+    <div><b>MediaPipe</b><span class="muted">Detecta los 21 puntos de cada mano.</span></div>
+    <div><b>PyOpenGL + Pygame</b><span class="muted">Dibujan las figuras 3D con luz.</span></div>
+    <div><b>NumPy</b><span class="muted">Hace las cuentas: formas, moléculas, mallas 3D y partículas.</span></div>
+    <div><b>Vosk</b><span class="muted">Reconoce la voz en español sin internet.</span></div>
+    <div><b>edge-tts</b><span class="muted">La voz neuronal de Brix. Las frases se guardan y después suenan sin internet.</span></div>
+  </div>
+</section>
+
+<footer>
+  <span class="label">Hecho por</span>
+  <span class="autor">Leonardo</span>
+  <p>Grupo de Sistemas del Instituto Tecnológico Superior de Champotón.</p>
+  <p class="muted">Brix: figuras 3D interactivas con visión por computadora, 2026.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var pupilas = document.querySelectorAll('.pupil');
+  var ojos = document.querySelectorAll('.eye');
+  function mirar(x, y) {
+    ojos.forEach(function (ojo, i) {
+      var r = ojo.getBoundingClientRect();
+      var dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+      var d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 220);
+      pupilas[i].style.transform = 'translate(' + (dx / d * 10 * k).toFixed(1) + 'px,' + (dy / d * 14 * k).toFixed(1) + 'px)';
+    });
+  }
+  window.addEventListener('pointermove', function (e) { mirar(e.clientX, e.clientY); });
+  window.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) mirar(t.clientX, t.clientY); }, { passive: true });
+})();
+</script>
+
+</body>
+</html>
